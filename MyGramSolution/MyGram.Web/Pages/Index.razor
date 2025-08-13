@@ -1,0 +1,57 @@
+@page "/"
+@inject IPostService PostService
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="nav-links">
+                <button class="btn btn-link" @onclick="() => ShowSection("home")">Inicio</button>
+                <button class="btn btn-link" @onclick="() => ShowSection("upload")">Subir Post</button>
+                <button class="btn btn-link" @onclick="() => ShowSection("profile")">Mi Perfil</button>
+                <button class="btn btn-link" @onclick="() => ShowSection("analysis")">Analisis</button>
+            </div>
+        </div>
+        <div class="col-md-9">
+            @if (activeSection == "home")
+            {
+                <HomeSection Posts="posts" />
+            }
+            else if (activeSection == "upload")
+            {
+                <UploadSection OnPostAdded="HandlePostAdded" />
+            }
+            else if (activeSection == "profile")
+            {
+                <ProfileSection Posts="myPosts" />
+            }
+            else if (activeSection == "analysis")
+            {
+                <AnalysisSection AnalysisResult="analysisResult" />
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private string activeSection = "home";
+    private List<Post> posts = new();
+    private List<Post> myPosts = new();
+    private AnalysisResult analysisResult = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        posts = await PostService.GetAllPosts();
+        myPosts = posts.Where(p => p.Username == "TuUsuario").ToList();
+        analysisResult = await PostService.AnalyzePosts();
+    }
+
+    private void ShowSection(string section) => activeSection = section;
+
+    private async Task HandlePostAdded(Post newPost)
+    {
+        posts = await PostService.GetAllPosts();
+        myPosts = posts.Where(p => p.Username == "TuUsuario").ToList();
+        analysisResult = await PostService.AnalyzePosts();
+        activeSection = "home";
+    }
+}

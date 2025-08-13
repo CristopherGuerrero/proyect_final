@@ -1,0 +1,40 @@
+@using System.Globalization
+
+@foreach (var post in Posts)
+{
+    <div class="instagram-post">
+        <div class="post-header">
+            <img src="@post.UserAvatar" alt="@post.Username" class="post-avatar" />
+            <span class="post-username">@post.Username</span>
+        </div>
+        <img src="@post.ImageUrl" alt="@post.Caption" class="post-image" />
+        <div class="post-content">
+            <div class="post-actions">
+                <span class="icon">❤️</span>
+                <span class="icon">💬</span>
+                <span class="icon">✈️</span>
+                <span class="icon">🔖</span>
+            </div>
+            <div class="post-likes">A @post.Likes.ToString("N0", CultureInfo.InvariantCulture) personas les gusta</div>
+            <div class="post-caption">
+                <span class="username">@post.Username</span> @post.Caption
+            </div>
+            <div class="post-date">@post.Date.ToString("dd MMMM yyyy HH:mm")</div>
+            <div class="post-location">📍 @post.Location</div>
+            <div class="comments-section">
+                <h4>Ver @post.Comments.Count comentarios</h4>
+                @foreach (var comment in post.Comments)
+                {
+                    <div class="comment">
+                        <span class="comment-username">@comment.Username</span>
+                        <span class="comment-text">@comment.Text</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public List<Post> Posts { get; set; } = new();
+}

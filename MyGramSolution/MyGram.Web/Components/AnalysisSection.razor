@@ -1,0 +1,50 @@
+@inject IJSRuntime JSRuntime
+
+<h2>Analisis de Posts</h2>
+
+<div class="analysis-results">
+    <h3>Palabras mas usadas</h3>
+    <div class="chart-container">
+        <canvas id="wordFrequencyChart"></canvas>
+    </div>
+    <h3>Frecuencia de publicaciones</h3>
+    <div class="chart-container">
+        <canvas id="postFrequencyChart"></canvas>
+    </div>
+    <h3>Sugerencias de horarios</h3>
+    <ul class="suggested-times">
+        @foreach (var time in AnalysisResult.SuggestedTimes)
+        {
+            <li>@time</li>
+        }
+    </ul>
+    <h3>Sugerencia de ubicacion</h3>
+    <div class="suggested-location">
+        <p>Se recomienda publicar desde @AnalysisResult.SuggestedLocation.</p>
+    </div>
+</div>
+
+@code {
+    [Parameter] public AnalysisResult AnalysisResult { get; set; } = new();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await RenderCharts();
+    }
+
+    private async Task RenderCharts()
+    {
+        var sortedWords = AnalysisResult.WordFrequency.OrderByDescending(kv => kv.Value).Take(10).ToList();
+        var wordLabels = sortedWords.Select(kv => kv.Key).ToArray();
+        var wordData = sortedWords.Select(kv => kv.Value).ToArray();
+
+        var wordChartCtx = await JSRuntime.InvokeAsync<object>("getChartContext", "wordFrequencyChart");
+        await JSRuntime.InvokeVoidAsync("renderBarChart", wordChartCtx, wordLabels, wordData, "Top 10 palabras");
+
+        var hourLabels = Enumerable.Range(0, 24).Select(h => $"{h:00}:00").ToArray();
+        var hourData = Enumerable.Range(0, 24).Select(h => AnalysisResult.PostFrequencyByHour.ContainsKey(h) ? AnalysisResult.PostFrequencyByHour[h] : 0).ToArray();
+
+        var postChartCtx = await JSRuntime.InvokeAsync<object>("getChartContext", "postFrequencyChart");
+        await JSRuntime.InvokeVoidAsync("renderLineChart", postChartCtx, hourLabels, hourData, "Posts por hora");
+    }
+}

@@ -1,0 +1,13 @@
+<h2>Mi Perfil</h2>
+@if (Posts.Count == 0)
+{
+    <p>No tienes publicaciones aun.</p>
+}
+else
+{
+    <HomeSection Posts="Posts" />
+}
+
+@code {
+    [Parameter] public List<Post> Posts { get; set; } = new();
+}
